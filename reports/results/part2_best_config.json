@@ -1,0 +1,49 @@
+{
+  "neumf": {
+    "params": {
+      "emb_dim": 32,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.003,
+      "dropout": 0.15,
+      "batch_size": 4096,
+      "epochs": 15
+    },
+    "val_rmse": 0.8350042104721069,
+    "val_mae": 0.6327218413352966,
+    "ndcg@10": 0.3710679661630812,
+    "recall@10": 0.38967142857142856
+  },
+  "content_hybrid": {
+    "params": {
+      "emb_dim": 64,
+      "content_proj_dim": 32,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.003,
+      "dropout": 0.2,
+      "batch_size": 4096,
+      "epochs": 15
+    },
+    "val_rmse": 0.809735894203186,
+    "val_mae": 0.612480103969574,
+    "ndcg@10": 0.3652042344731675,
+    "recall@10": 0.40095654761904764
+  },
+  "hybrid_ensemble": {
+    "params": {
+      "alpha_knn": 0.5,
+      "dl_model": "content_hybrid"
+    },
+    "val_rmse": 0.7962559788189579,
+    "val_mae": 0.6003002527991143,
+    "ndcg@10": 0.43552084970545435,
+    "recall@10": 0.4564134920634921
+  },
+  "best_dl": "content_hybrid",
+  "best_part2": "hybrid_ensemble"
+}

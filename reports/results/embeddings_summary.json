@@ -1,0 +1,8 @@
+{
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2 (cuda)",
+  "n_movies": 10158,
+  "embedding_dim": 448,
+  "genome_coverage": 1.0,
+  "genre_jaccard_at_5": 0.5603,
+  "elapsed_s": 48.8
+}

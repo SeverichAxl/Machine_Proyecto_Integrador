@@ -1,0 +1,12 @@
+family,epoch,train_rmse,val_rmse
+neumf,1,0.88725,0.84649
+neumf,2,0.78329,0.835
+neumf,3,0.69668,0.85272
+neumf,4,0.65156,0.86591
+neumf,5,0.62378,0.8789
+content_hybrid,1,0.86646,0.83537
+content_hybrid,2,0.80788,0.81378
+content_hybrid,3,0.76776,0.80974
+content_hybrid,4,0.71973,0.81853
+content_hybrid,5,0.65758,0.8405
+content_hybrid,6,0.59811,0.86282

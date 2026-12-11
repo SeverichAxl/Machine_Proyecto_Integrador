@@ -1,0 +1,96 @@
+{
+  "updated_at": "2026-12-11T09:09:41.918244+00:00",
+  "production_model": "hybrid_ensemble:v2.0",
+  "models": [
+    {
+      "model_name": "neumf",
+      "version": "v2.0",
+      "stage": "staging",
+      "role": "challenger",
+      "artifact": "models/neumf_best.joblib",
+      "sha256_16": "6b43a9c910eaca52",
+      "signature": {
+        "inputs": {
+          "userId": "int64",
+          "movieId": "int64",
+          "timestamp": "int64"
+        },
+        "outputs": {
+          "predicted_rating": "float32 [0.5, 5.0]"
+        }
+      },
+      "val_metrics": {
+        "val_rmse": 0.835,
+        "val_mae": 0.63272,
+        "ndcg@10": 0.37107
+      },
+      "registered_at": "2026-12-11T09:09:41.592879+00:00",
+      "hardware": {
+        "python": "3.13.18",
+        "os": "Linux",
+        "device": "cuda:Tesla T4"
+      },
+      "notes": "Params: {'emb_dim': 32, 'mlp_dims': [64, 32], 'lr': 0.003, 'dropout': 0.15, 'batch_size': 4096, 'epochs': 15}"
+    },
+    {
+      "model_name": "content_hybrid",
+      "version": "v2.0",
+      "stage": "staging",
+      "role": "challenger",
+      "artifact": "models/content_hybrid_best.joblib",
+      "sha256_16": "652e010fb72624e7",
+      "signature": {
+        "inputs": {
+          "userId": "int64",
+          "movieId": "int64",
+          "timestamp": "int64"
+        },
+        "outputs": {
+          "predicted_rating": "float32 [0.5, 5.0]"
+        }
+      },
+      "val_metrics": {
+        "val_rmse": 0.80974,
+        "val_mae": 0.61248,
+        "ndcg@10": 0.3652
+      },
+      "registered_at": "2026-12-11T09:09:41.723546+00:00",
+      "hardware": {
+        "python": "3.13.18",
+        "os": "Linux",
+        "device": "cuda:Tesla T4"
+      },
+      "notes": "Params: {'emb_dim': 64, 'content_proj_dim': 32, 'mlp_dims': [64, 32], 'lr': 0.003, 'dropout': 0.2, 'batch_size': 4096, 'epochs': 15}"
+    },
+    {
+      "model_name": "hybrid_ensemble",
+      "version": "v2.0",
+      "stage": "production",
+      "role": "champion",
+      "artifact": "models/hybrid_ensemble_best.joblib",
+      "sha256_16": "8633a4f90bee0ed3",
+      "signature": {
+        "inputs": {
+          "userId": "int64",
+          "movieId": "int64",
+          "timestamp": "int64"
+        },
+        "outputs": {
+          "predicted_rating": "float32 [0.5, 5.0]"
+        }
+      },
+      "val_metrics": {
+        "val_rmse": 0.79626,
+        "val_mae": 0.6003,
+        "ndcg@10": 0.43552
+      },
+      "registered_at": "2026-12-11T09:09:41.918244+00:00",
+      "hardware": {
+        "python": "3.13.18",
+        "os": "Linux",
+        "device": "cuda:Tesla T4"
+      },
+      "notes": "Params: {'alpha_knn': 0.5, 'dl_model': 'content_hybrid'}"
+    }
+  ]
+}

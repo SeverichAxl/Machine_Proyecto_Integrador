@@ -1,0 +1,296 @@
+[
+  {
+    "timestamp_utc": "2026-12-11T08:40:36.156521+00:00",
+    "run_name": "neumf_1",
+    "params": {
+      "emb_dim": 32,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.001,
+      "dropout": 0.15,
+      "batch_size": 4096,
+      "epochs": 15,
+      "family": "neumf"
+    },
+    "metrics": {
+      "val_rmse": 0.8374411463737488,
+      "val_mae": 0.6358482837677002,
+      "ndcg@10": 0.3554332853977778,
+      "recall@10": 0.36512083333333334,
+      "fit_seconds": 161.50782251358032
+    },
+    "tags": {
+      "stage": "part2_validation",
+      "family": "neumf",
+      "python": "3.13.18",
+      "os": "Linux",
+      "device": "cuda:Tesla T4",
+      "seed": "42"
+    },
+    "mlflow_run_id": null,
+    "mlflow_note": "fallback_json_only: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception."
+  },
+  {
+    "timestamp_utc": "2026-12-11T08:43:04.540924+00:00",
+    "run_name": "neumf_2",
+    "params": {
+      "emb_dim": 32,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.003,
+      "dropout": 0.15,
+      "batch_size": 4096,
+      "epochs": 15,
+      "family": "neumf"
+    },
+    "metrics": {
+      "val_rmse": 0.8350042104721069,
+      "val_mae": 0.6327218413352966,
+      "ndcg@10": 0.3710679661630812,
+      "recall@10": 0.38967142857142856,
+      "fit_seconds": 135.79459810256958
+    },
+    "tags": {
+      "stage": "part2_validation",
+      "family": "neumf",
+      "python": "3.13.18",
+      "os": "Linux",
+      "device": "cuda:Tesla T4",
+      "seed": "42"
+    },
+    "mlflow_run_id": null,
+    "mlflow_note": "fallback_json_only: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception."
+  },
+  {
+    "timestamp_utc": "2026-12-11T08:46:00.360191+00:00",
+    "run_name": "neumf_3",
+    "params": {
+      "emb_dim": 64,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.001,
+      "dropout": 0.15,
+      "batch_size": 4096,
+      "epochs": 15,
+      "family": "neumf"
+    },
+    "metrics": {
+      "val_rmse": 0.8358243107795715,
+      "val_mae": 0.6351141333580017,
+      "ndcg@10": 0.36380761742016393,
+      "recall@10": 0.37752281746031746,
+      "fit_seconds": 167.07710099220276
+    },
+    "tags": {
+      "stage": "part2_validation",
+      "family": "neumf",
+      "python": "3.13.18",
+      "os": "Linux",
+      "device": "cuda:Tesla T4",
+      "seed": "42"
+    },
+    "mlflow_run_id": null,
+    "mlflow_note": "fallback_json_only: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception."
+  },
+  {
+    "timestamp_utc": "2026-12-11T08:47:59.173499+00:00",
+    "run_name": "neumf_4",
+    "params": {
+      "emb_dim": 64,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.003,
+      "dropout": 0.15,
+      "batch_size": 4096,
+      "epochs": 15,
+      "family": "neumf"
+    },
+    "metrics": {
+      "val_rmse": 0.8427037596702576,
+      "val_mae": 0.6417703032493591,
+      "ndcg@10": 0.37785674847399137,
+      "recall@10": 0.3924656746031746,
+      "fit_seconds": 110.88484525680542
+    },
+    "tags": {
+      "stage": "part2_validation",
+      "family": "neumf",
+      "python": "3.13.18",
+      "os": "Linux",
+      "device": "cuda:Tesla T4",
+      "seed": "42"
+    },
+    "mlflow_run_id": null,
+    "mlflow_note": "fallback_json_only: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception."
+  },
+  {
+    "timestamp_utc": "2026-12-11T08:55:28.513431+00:00",
+    "run_name": "content_hybrid_5",
+    "params": {
+      "emb_dim": 32,
+      "content_proj_dim": 32,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.001,
+      "dropout": 0.2,
+      "batch_size": 4096,
+      "epochs": 15,
+      "family": "content_hybrid"
+    },
+    "metrics": {
+      "val_rmse": 0.8171076774597168,
+      "val_mae": 0.6157897114753723,
+      "ndcg@10": 0.3458587610131274,
+      "recall@10": 0.38202103174603175,
+      "fit_seconds": 438.33297991752625
+    },
+    "tags": {
+      "stage": "part2_validation",
+      "family": "content_hybrid",
+      "python": "3.13.18",
+      "os": "Linux",
+      "device": "cuda:Tesla T4",
+      "seed": "42"
+    },
+    "mlflow_run_id": null,
+    "mlflow_note": "fallback_json_only: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception."
+  },
+  {
+    "timestamp_utc": "2026-12-11T08:59:16.672952+00:00",
+    "run_name": "content_hybrid_6",
+    "params": {
+      "emb_dim": 32,
+      "content_proj_dim": 32,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.003,
+      "dropout": 0.2,
+      "batch_size": 4096,
+      "epochs": 15,
+      "family": "content_hybrid"
+    },
+    "metrics": {
+      "val_rmse": 0.8114075064659119,
+      "val_mae": 0.613115131855011,
+      "ndcg@10": 0.36697244631936027,
+      "recall@10": 0.4006835317460318,
+      "fit_seconds": 217.31339597702026
+    },
+    "tags": {
+      "stage": "part2_validation",
+      "family": "content_hybrid",
+      "python": "3.13.18",
+      "os": "Linux",
+      "device": "cuda:Tesla T4",
+      "seed": "42"
+    },
+    "mlflow_run_id": null,
+    "mlflow_note": "fallback_json_only: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception."
+  },
+  {
+    "timestamp_utc": "2026-12-11T09:05:30.585404+00:00",
+    "run_name": "content_hybrid_7",
+    "params": {
+      "emb_dim": 64,
+      "content_proj_dim": 32,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.001,
+      "dropout": 0.2,
+      "batch_size": 4096,
+      "epochs": 15,
+      "family": "content_hybrid"
+    },
+    "metrics": {
+      "val_rmse": 0.8101996183395386,
+      "val_mae": 0.6104099154472351,
+      "ndcg@10": 0.35686445242250764,
+      "recall@10": 0.39265674603174605,
+      "fit_seconds": 363.28232502937317
+    },
+    "tags": {
+      "stage": "part2_validation",
+      "family": "content_hybrid",
+      "python": "3.13.18",
+      "os": "Linux",
+      "device": "cuda:Tesla T4",
+      "seed": "42"
+    },
+    "mlflow_run_id": null,
+    "mlflow_note": "fallback_json_only: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception."
+  },
+  {
+    "timestamp_utc": "2026-12-11T09:09:20.354173+00:00",
+    "run_name": "content_hybrid_8",
+    "params": {
+      "emb_dim": 64,
+      "content_proj_dim": 32,
+      "mlp_dims": [
+        64,
+        32
+      ],
+      "lr": 0.003,
+      "dropout": 0.2,
+      "batch_size": 4096,
+      "epochs": 15,
+      "family": "content_hybrid"
+    },
+    "metrics": {
+      "val_rmse": 0.809735894203186,
+      "val_mae": 0.612480103969574,
+      "ndcg@10": 0.3652042344731675,
+      "recall@10": 0.40095654761904764,
+      "fit_seconds": 218.5159239768982
+    },
+    "tags": {
+      "stage": "part2_validation",
+      "family": "content_hybrid",
+      "python": "3.13.18",
+      "os": "Linux",
+      "device": "cuda:Tesla T4",
+      "seed": "42"
+    },
+    "mlflow_run_id": null,
+    "mlflow_note": "fallback_json_only: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception."
+  },
+  {
+    "timestamp_utc": "2026-12-11T09:09:41.105131+00:00",
+    "run_name": "hybrid_ensemble_9",
+    "params": {
+      "alpha_knn": 0.5,
+      "dl_model": "content_hybrid",
+      "family": "hybrid_ensemble"
+    },
+    "metrics": {
+      "val_rmse": 0.7962559788189579,
+      "val_mae": 0.6003002527991143,
+      "ndcg@10": 0.43552084970545435,
+      "recall@10": 0.4564134920634921,
+      "fit_seconds": 1.1682510375976562e-05
+    },
+    "tags": {
+      "stage": "part2_validation",
+      "family": "hybrid_ensemble",
+      "python": "3.13.18",
+      "os": "Linux",
+      "device": "cuda:Tesla T4",
+      "seed": "42"
+    },
+    "mlflow_run_id": null,
+    "mlflow_note": "fallback_json_only: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception."
+  }
+]

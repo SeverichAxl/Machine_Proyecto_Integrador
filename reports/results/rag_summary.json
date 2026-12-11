@@ -1,0 +1,16 @@
+{
+  "backend": "faiss",
+  "indexed_movies": 10158,
+  "embedding_dim": 448,
+  "sparse_genre_coherence_at_k": 1.0,
+  "dense_genre_coherence_at_k": 0.98,
+  "hybrid_genre_coherence_at_k": 0.98,
+  "benchmark_genre_coherence_at_k": 0.98,
+  "avg_latency_ms": {
+    "sparse": 121.14,
+    "dense": 1936.83,
+    "hybrid": 19.67
+  },
+  "train_rows_available_for_profile": 1610733,
+  "elapsed_s": 10.6
+}

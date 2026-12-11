@@ -6,7 +6,7 @@ models/*.npy
 models/*.index
 models/*.parquet
 mlruns/
-resultados_parte2/
+resultados_parte2*
 *.zip
 __pycache__/
 .ipynb_checkpoints/

@@ -1,0 +1,84 @@
+{
+  "generated_at_utc": "2026-12-11T09:11:44.180647+00:00",
+  "reference_window": {
+    "split": "train",
+    "n_rows": 1610733
+  },
+  "current_window": {
+    "split": "val",
+    "n_rows": 344049
+  },
+  "overall_status": "OBSERVAR",
+  "checks": {
+    "psi_rating": {
+      "value": 0.0112,
+      "status": "OK"
+    },
+    "psi_user_activity": {
+      "value": 0.0,
+      "status": "OK"
+    },
+    "psi_movie_popularity": {
+      "value": 0.104,
+      "status": "PRECAUCION"
+    },
+    "cold_movie_rate": {
+      "value": 3e-05,
+      "status": "OK"
+    },
+    "rating_mean_shift": {
+      "value": -0.0967,
+      "status": "OK"
+    }
+  },
+  "model_generalization_gaps": {
+    "Baseline (sesgo usuario+película)": {
+      "val_rmse": 0.8668,
+      "test_rmse": 0.881,
+      "gap": 0.0141,
+      "status": "OK"
+    },
+    "Item-KNN": {
+      "val_rmse": 0.8198,
+      "test_rmse": 0.845,
+      "gap": 0.0252,
+      "status": "ALERTA"
+    },
+    "Funk SVD": {
+      "val_rmse": 0.8261,
+      "test_rmse": 0.8453,
+      "gap": 0.0192,
+      "status": "OK"
+    },
+    "Ridge + features": {
+      "val_rmse": 0.8578,
+      "test_rmse": 0.8742,
+      "gap": 0.0164,
+      "status": "OK"
+    },
+    "HistGB + features": {
+      "val_rmse": 0.847,
+      "test_rmse": 0.8634,
+      "gap": 0.0164,
+      "status": "OK"
+    },
+    "Deep Learning · NeuMF (Parte II)": {
+      "val_rmse": 0.835,
+      "test_rmse": 0.8546,
+      "gap": 0.0196,
+      "status": "OK"
+    },
+    "Deep Learning · ContentHybridNet (Parte II)": {
+      "val_rmse": 0.8097,
+      "test_rmse": 0.8291,
+      "gap": 0.0193,
+      "status": "OK"
+    },
+    "Ensamble Híbrido · Item-KNN + DL (Parte II)": {
+      "val_rmse": 0.7963,
+      "test_rmse": 0.8176,
+      "gap": 0.0213,
+      "status": "ALERTA"
+    }
+  }
+}
