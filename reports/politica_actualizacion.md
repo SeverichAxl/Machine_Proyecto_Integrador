@@ -29,6 +29,17 @@
 
 ## 4. Protocolo de Promoción, Despliegue Seguro y Rollback
 1. **Regla anti-leakage en reentrenamiento:** todo nuevo ciclo reconstruye el split temporal por usuario, ejecuta `pytest tests/test_leakage.py tests/test_part2.py` y selecciona hiperparámetros exclusivamente en validación.
-2. **Validación Shadow / Canary:** el candidato (`staging`) se compara contra el modelo vigente (`production`) en RMSE global, NDCG@10, latencia P95 y RMSE en segmentos críticos (cuartil bajo de popularidad y géneros difíciles como Horror/Musical).
+2. **Validación Shadow / Canary (patrón Champion / Challenger):** el candidato (`challenger` en `staging`) se compara contra el modelo vigente (`champion` en `production`) en RMSE global, NDCG@10, latencia P95 y RMSE en segmentos críticos (cuartil bajo de popularidad y géneros difíciles como Horror/Musical).
 3. **Criterio de promoción:** solo se promueve a `production` si mejora o empata en RMSE sin degradar NDCG@10 ni superar el límite de latencia P95.
-4. **Rollback inmediato:** `models/model_registry.json` conserva la versión anterior (`archived`) y el fallback explícito a `Item-KNN` / `BiasBaseline` para revertir sin caída del servicio.
+4. **Rollback inmediato:** `models/model_registry.json` conserva la versión anterior (`archived`), la firma (`signature`) de entrada/salida y el fallback explícito a `Item-KNN` / `BiasBaseline` para revertir sin caída del servicio.
+
+## 5. Madurez MLOps, Ventanas y Orquestación (Apache Airflow)
+- **Nivel de madurez (Google MLOps, Clase 06):** la Parte I cubría el **Nivel 0–1** (pipeline reproducible y pruebas automatizadas en *inner loop*). La Parte II eleva el sistema hacia el **Nivel 1–2** incorporando tracking de experimentos (MLflow), registro versionado con firma y hashes SHA256, servicio REST desacoplado (FastAPI), monitoreo cuantitativo de drift (PSI) y DAG de orquestación continua (*outer loop*).
+- **Inner loop vs. Outer loop:** el *inner loop* vive en `src/run_supervised.py`, `src/run_dl.py` y notebooks de análisis; el *outer loop* vive en `mlops/airflow_dag.py`, `src/monitoring.py`, `src/api.py` y `models/model_registry.json`.
+- **Ventana de entrenamiento (Expanding vs. Sliding Window):** para MovieLens 25M se adopta una **expanding window** con partición temporal por usuario (70/15/15) para no perder el historial de películas clásicas, combinada con monitoreo de deriva temporal (`psi_rating`, media anual) que permite pasar a **sliding window** si la deriva supera el umbral de alerta (`PSI ≥ 0.20`).
+- **DAG de orquestación (`mlops/airflow_dag.py`):** sigue las reglas de oro de Airflow 3 (TaskFlow, encapsulamiento por módulo, idempotencia y XComs exclusivamente con metadatos JSON):
+  ```text
+  prepare_temporal_splits -> check_drift (PSI) -> refresh_embeddings_and_rag (FAISS)
+                          -> train_dl_and_register (PyTorch + MLflow)
+                          -> validate_champion_challenger (test + segmentos) -> canary / rollback
+  ```

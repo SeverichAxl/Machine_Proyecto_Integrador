@@ -102,8 +102,13 @@ def update_model_registry(
         "model_name": model_name,
         "version": version,
         "stage": stage,
+        "role": "champion" if stage == "production" else "challenger",
         "artifact": str(artifact_path.relative_to(ROOT)) if artifact_path.is_relative_to(ROOT) else str(artifact_path),
         "sha256_16": file_sha256(artifact_path),
+        "signature": {
+            "inputs": {"userId": "int64", "movieId": "int64", "timestamp": "int64"},
+            "outputs": {"predicted_rating": "float32 [0.5, 5.0]"},
+        },
         "val_metrics": {k: round(float(v), 5) for k, v in val_metrics.items() if v == v},
         "registered_at": datetime.now(timezone.utc).isoformat(),
         "hardware": hardware_info(),

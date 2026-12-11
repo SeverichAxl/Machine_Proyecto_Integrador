@@ -128,6 +128,44 @@ class SemanticRAGRetriever:
                 break
         return pd.DataFrame(rows)
 
+    def search_sparse(
+        self, query: str, top_k: int = 10, exclude_ids: set[int] | None = None
+    ) -> pd.DataFrame:
+        """Baseline léxico (Sparse TF-IDF) para comparar contra recuperación densa/híbrida."""
+        from sklearn.feature_extraction.text import TfidfVectorizer
+
+        if self._tfidf is None:
+            self._tfidf = TfidfVectorizer(max_features=4096, ngram_range=(1, 2), stop_words="english")
+            self._tfidf_mat = self._tfidf.fit_transform(self.catalog["description"].fillna(""))
+        q_tf = self._tfidf.transform([query])
+        scores = np.asarray((self._tfidf_mat @ q_tf.T).toarray()).ravel()
+        excl = exclude_ids or set()
+        idxs = np.argsort(-scores)
+        rows = []
+        for idx in idxs:
+            mid = int(self.catalog.iloc[idx]["movieId"])
+            if mid in excl:
+                continue
+            row = self.catalog.iloc[idx].to_dict()
+            row["semantic_score"] = round(float(scores[idx]), 4)
+            rows.append(row)
+            if len(rows) >= top_k:
+                break
+        return pd.DataFrame(rows)
+
+    def search_hybrid(
+        self, query: str, top_k: int = 10, alpha_semantic: float = 0.65, exclude_ids: set[int] | None = None
+    ) -> pd.DataFrame:
+        """Recuperación híbrida: candidatos densos (FAISS) re-rankeados con calidad histórica de train."""
+        pool = self.search(query, top_k=max(top_k * 3, 30), exclude_ids=exclude_ids)
+        if pool.empty:
+            return pool
+        rating_norm = np.clip(pool["train_mean_rating"].to_numpy(dtype=np.float32) / 5.0, 0.0, 1.0)
+        sem = pool["semantic_score"].to_numpy(dtype=np.float32)
+        pool = pool.copy()
+        pool["hybrid_score"] = np.round(alpha_semantic * sem + (1.0 - alpha_semantic) * rating_norm, 4)
+        return pool.sort_values("hybrid_score", ascending=False).head(top_k).reset_index(drop=True)
+
     def search(
         self, query: str, top_k: int = 10, exclude_ids: set[int] | None = None
     ) -> pd.DataFrame:
@@ -205,28 +243,67 @@ def build_rag_index_and_eval(cfg: dict) -> dict:
     ]
 
     md_lines = [
-        "# Evaluación de Recuperación Semántica & RAG (FAISS)",
+        "# Evaluación de Recuperación Semántica & RAG (FAISS · Sparse vs Dense vs Híbrido)",
         "",
-        f"- **Backend índice:** `{retriever._backend}`",
+        f"- **Backend índice:** `{retriever._backend}` (nivel RAG 4–5: recuperación densa + re-ranking híbrido + explicación fundamentada)",
         f"- **Películas indexadas:** `{len(catalog)}` (dimensión `{embeddings.shape[1]}`)",
         "",
     ]
-    hit_rates = []
+    sparse_rates, dense_rates, hybrid_rates = [], [], []
+    sparse_ms, dense_ms, hybrid_ms = [], [], []
+    per_query_rows = []
+
     for query, expected_genres in benchmark_queries:
-        hits = retriever.search(query, top_k=rc["top_k_return"])
-        genre_match = hits["genres"].apply(
-            lambda g: len(set(str(g).split("|")) & expected_genres) > 0
+        t_s = time.perf_counter()
+        hits_sparse = retriever.search_sparse(query, top_k=rc["top_k_return"])
+        sparse_ms.append((time.perf_counter() - t_s) * 1000)
+
+        t_d = time.perf_counter()
+        hits_dense = retriever.search(query, top_k=rc["top_k_return"])
+        dense_ms.append((time.perf_counter() - t_d) * 1000)
+
+        t_h = time.perf_counter()
+        hits_hybrid = retriever.search_hybrid(query, top_k=rc["top_k_return"])
+        hybrid_ms.append((time.perf_counter() - t_h) * 1000)
+
+        def _coh(df_hits):
+            if df_hits.empty:
+                return 0.0
+            return float(
+                df_hits["genres"]
+                .apply(lambda g: len(set(str(g).split("|")) & expected_genres) > 0)
+                .mean()
+            )
+
+        p_sp, p_dn, p_hy = _coh(hits_sparse), _coh(hits_dense), _coh(hits_hybrid)
+        sparse_rates.append(p_sp)
+        dense_rates.append(p_dn)
+        hybrid_rates.append(p_hy)
+        per_query_rows.append((query, p_sp, p_dn, p_hy))
+
+        md_lines.append(
+            f"## Consulta: *\"{query}\"* — Sparse `{p_sp:.2f}` | Dense `{p_dn:.2f}` | Híbrido `{p_hy:.2f}`"
         )
-        p_at_k = float(genre_match.mean()) if len(hits) else 0.0
-        hit_rates.append(p_at_k)
-        md_lines.append(f"## Consulta: *\"{query}\"* (coherencia de género@{rc['top_k_return']}: `{p_at_k:.2f}`)")
-        for _, r in hits.head(5).iterrows():
+        for _, r in hits_hybrid.head(5).iterrows():
             expl = retriever.build_grounded_explanation(r.to_dict(), query=query)
             md_lines.append(f"- {expl}")
         md_lines.append("")
 
-    mean_precision = float(np.mean(hit_rates)) if hit_rates else 0.0
-    md_lines.insert(4, f"- **Coherencia promedio de género@{rc['top_k_return']}:** `{mean_precision:.4f}`")
+    mean_sparse = float(np.mean(sparse_rates))
+    mean_dense = float(np.mean(dense_rates))
+    mean_hybrid = float(np.mean(hybrid_rates))
+
+    comp_table = [
+        "## Comparativa Sparse vs. Dense vs. Híbrido (Clases 03 y 06)",
+        "",
+        "| Estrategia | Coherencia de género@10 | Latencia media (ms) |",
+        "|---|---:|---:|",
+        f"| Sparse (TF-IDF léxico) | `{mean_sparse:.4f}` | `{np.mean(sparse_ms):.2f}` |",
+        f"| Dense (FAISS + Sentence-Transformers + Genome) | `{mean_dense:.4f}` | `{np.mean(dense_ms):.2f}` |",
+        f"| Híbrido (FAISS + Re-ranking calidad train) | `{mean_hybrid:.4f}` | `{np.mean(hybrid_ms):.2f}` |",
+        "",
+    ]
+    md_lines = md_lines[:4] + comp_table + md_lines[4:]
     (res_dir / "rag_eval.md").write_text("\n".join(md_lines), encoding="utf-8")
 
     # Verificar que train carga sin tocar test (sanity check para RAG personalizado)
@@ -235,7 +312,15 @@ def build_rag_index_and_eval(cfg: dict) -> dict:
         "backend": retriever._backend,
         "indexed_movies": int(len(catalog)),
         "embedding_dim": int(embeddings.shape[1]),
-        "benchmark_genre_coherence_at_k": round(mean_precision, 4),
+        "sparse_genre_coherence_at_k": round(mean_sparse, 4),
+        "dense_genre_coherence_at_k": round(mean_dense, 4),
+        "hybrid_genre_coherence_at_k": round(mean_hybrid, 4),
+        "benchmark_genre_coherence_at_k": round(mean_dense, 4),
+        "avg_latency_ms": {
+            "sparse": round(float(np.mean(sparse_ms)), 2),
+            "dense": round(float(np.mean(dense_ms)), 2),
+            "hybrid": round(float(np.mean(hybrid_ms)), 2),
+        },
         "train_rows_available_for_profile": int(len(train)),
         "elapsed_s": round(time.time() - t0, 1),
     }
