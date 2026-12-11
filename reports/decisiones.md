@@ -43,3 +43,12 @@
 - `error_analysis.py` ahora agrupa como `unknown` los ratings sin año parseable, en lugar de descartarlos silenciosamente con el `groupby`. La tabla actual por década sigue cubriendo 336,419 de 336,888 ratings (469 sin año); el informe lo declara y el CSV se regenerará con la fila `unknown` en la próxima corrida.
 
 **Verificación.** El notebook y el `.docx` se validaron extrayendo su texto; `error_analysis.py` compila. No se regeneraron los CSV en esta máquina porque no están `data/processed`, `models` ni las dependencias del entorno (`scikit-learn`, `PyYAML`, `numba`).
+
+## Parte II · Arquitectura de Deep Learning, Embeddings, RAG y MLOps
+
+**Decisiones técnicas.**
+- **Embeddings semánticos (`src/embeddings.py`):** combinación L2-normalizada de `sentence-transformers/all-MiniLM-L6-v2` (título + géneros + top-12 tags del genome) y PCA-64 del `genome-scores`, usando solo metadatos estáticos y estadísticas de `train`.
+- **Deep Learning (`src/dl_models.py`, `src/run_dl.py`):** dos arquitecturas PyTorch (`NeuMFRecommender` y `ContentHybridRecommender`) con early stopping sobre validación, pesos guardados en CPU para portabilidad entre Colab GPU y servidor local, y ensamble híbrido (`HybridEnsembleRecommender`) calibrado en validación.
+- **RAG semántico (`src/semantic_rag.py`):** índice FAISS (`IndexFlatIP` sobre vectores normalizados) con re-ranking personalizado y explicaciones fundamentadas en tags/historial de `train`.
+- **MLOps, inferencia y monitoreo (`src/mlops_tracking.py`, `src/inference.py`, `src/api.py`, `src/monitoring.py`, `app/streamlit_app.py`):** tracking con MLflow, registro versionado con SHA256 (`models/model_registry.json`), monitoreo de deriva PSI y política documentada en `reports/politica_actualizacion.md`.
+- **Compatibilidad Colab:** se agregó `requirements_part2.txt` y `notebooks/04_colab_parte2.ipynb` para ejecutar sobre los 2.29M de ratings (`n_users=15000`) en GPU T4 sin conflictos con las versiones fijadas de Python 3.14 en `requirements.txt`.

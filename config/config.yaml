@@ -17,3 +17,43 @@ models:
 features: {damping: 10, genre_k: 5}
 automl: {time_budget: 600, estimator_list: [lgbm, xgboost, rf, extra_tree]}
 clustering: {pca_components: 30, k_min: 3, k_max: 12, n_seeds: 5, silhouette_sample: 5000, k_final: null}
+embeddings:
+  model_name: sentence-transformers/all-MiniLM-L6-v2
+  batch_size: 128
+  top_tags_per_movie: 12
+  genome_pca_dim: 64
+  text_weight: 0.65
+  genome_weight: 0.35
+  use_sentence_transformer: true
+deep_learning:
+  batch_size: 4096
+  epochs: 15
+  patience: 3
+  weight_decay: 0.0001
+  neumf_grid:
+    emb_dim: [32, 64]
+    mlp_dims: [[64, 32]]
+    lr: [0.001, 0.003]
+    dropout: [0.15]
+  hybrid_net_grid:
+    emb_dim: [32, 64]
+    content_proj_dim: [32]
+    mlp_dims: [[64, 32]]
+    lr: [0.001, 0.003]
+    dropout: [0.2]
+hybrid_ensemble:
+  alphas: [0.0, 0.25, 0.5, 0.75, 1.0]
+rag:
+  top_k_retrieve: 30
+  top_k_return: 10
+  rerank_alpha_semantic: 0.45
+  rerank_alpha_rating: 0.55
+mlops:
+  experiment_name: movielens25m_part2
+  tracking_uri: mlruns
+monitoring:
+  psi_bins: 10
+  psi_warn_threshold: 0.10
+  psi_alert_threshold: 0.20
+  rmse_degradation_alert: 0.02
+  cold_movie_rate_alert: 0.05

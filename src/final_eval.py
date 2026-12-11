@@ -6,11 +6,18 @@ from .ranking import ranking_eval
 
 LABELS = {"bias_baseline": "Baseline (sesgo usuario+película)", "popularity": "Baseline ranking (popularidad)",
           "item_knn": "Item-KNN", "funk_svd": "Funk SVD", "ridge_features": "Ridge + features",
-          "hgb_features": "HistGB + features", "automl_best": "Mejor de AutoML (FLAML)"}
+          "hgb_features": "HistGB + features", "automl_best": "Mejor de AutoML (FLAML)",
+          "neumf": "Deep Learning · NeuMF (Parte II)",
+          "content_hybrid": "Deep Learning · ContentHybridNet (Parte II)",
+          "hybrid_ensemble": "Ensamble Híbrido · Item-KNN + DL (Parte II)"}
 
 def main():
     cfg = load_config(); train, val, test = load_splits(cfg); models, res = path(cfg, "models"), path(cfg, "results")
-    best = json.loads((res / "best_config.json").read_text()); seen = pd.concat([train, val]); K = cfg["ranking"]["k"]
+    best = json.loads((res / "best_config.json").read_text()) if (res / "best_config.json").exists() else {}
+    p2_cfg = res / "part2_best_config.json"
+    if p2_cfg.exists():
+        best.update(json.loads(p2_cfg.read_text()))
+    seen = pd.concat([train, val]); K = cfg["ranking"]["k"]
     rows = []
     for key, label in LABELS.items():
         f = models / (key if key == "automl_best" else key + "_best") ; f = f.with_suffix(".joblib")

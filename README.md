@@ -26,9 +26,23 @@ Colab: abrir `notebooks/00_colab_runner.ipynb` (clona el repo, instala y ejecuta
 
 Todo se controla desde `config/config.yaml` (semilla, filtros, grids, presupuesto AutoML).
 
+## Orden de ejecución · Parte II (Deep Learning, Embeddings, RAG y MLOps)
+Se recomienda ejecutar en **Google Colab con GPU T4** usando `notebooks/04_colab_parte2.ipynb` e instalando `requirements_part2.txt`.
+
+| # | Comando | Qué hace | Salida |
+|---|---|---|---|
+| 10 | `python -m src.embeddings` | Embeddings semánticos (Sentence-Transformers + Genome PCA) y catálogo | `models/movie_embeddings.npy`, `reports/figures/embeddings_space.png` |
+| 11 | `python -m src.run_dl` | Deep Learning (`NeuMF`, `ContentHybridNet`, `HybridEnsemble`) + tracking MLflow | `reports/results/part2_val_results.csv`, `models/model_registry.json` |
+| 12 | `python -m src.semantic_rag` | Índice vectorial FAISS + evaluación de recuperación semántica/RAG | `models/faiss_movies.index`, `reports/results/rag_eval.md` |
+| 13 | `python -m src.final_eval` | Evaluación final congelada en test (Parte I + Parte II en la misma tabla) | `reports/results/test_results.md` |
+| 14 | `python -m src.error_analysis` | Análisis de errores y comparativa por segmento Parte I vs Parte II | `reports/results/error_comparison_part1_vs_part2.csv` |
+| 15 | `python -m src.monitoring` | Monitoreo de deriva (PSI), deriva temporal y alertas de actualización | `reports/results/monitoring_report.md`, `reports/figures/monitoring_drift.png` |
+| 16 | `uvicorn src.api:app --port 8000` | API REST de inferencia (`/health`, `/predict`, `/recommend`, `/search`, `/metrics`) | Servicio HTTP |
+| 17 | `streamlit run app/streamlit_app.py` | Demo integrada (recomendación, cold-start, RAG, comparativa y MLOps) | App web interactiva |
+
 ## Pruebas y entregables
 ```bash
-python -m pytest tests/test_leakage.py      # 5 pruebas anti-leakage
+python -m pytest tests/test_leakage.py tests/test_part2.py
 ```
 - `notebooks/01_eda.ipynb`: EDA interpretado (solo train).
 - `notebooks/02_errores.ipynb`: evaluación final y errores por segmento.

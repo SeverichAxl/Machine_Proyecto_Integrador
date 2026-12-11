@@ -1,6 +1,11 @@
 data/raw/
 data/processed/
 models/*.joblib
+models/*.pt
+models/*.npy
+models/*.index
+models/*.parquet
+mlruns/
 __pycache__/
 .ipynb_checkpoints/
 .venv/
