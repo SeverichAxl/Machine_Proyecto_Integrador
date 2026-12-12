@@ -18,6 +18,32 @@ from .common import ROOT, load_config, path
 from .semantic_rag import SemanticRAGRetriever
 
 
+def _clean_json_dict(d: dict) -> dict:
+    """Convierte NaN/inf/tipos NumPy a tipos Python compatibles con JSON estricto."""
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, (np.floating, float)):
+            fv = float(v)
+            out[k] = None if not np.isfinite(fv) else fv
+        elif isinstance(v, np.integer):
+            out[k] = int(v)
+        else:
+            out[k] = v
+    return out
+
+
+class _CatalogFallbackModel:
+    """Fallback ligero basado en media de catálogo cuando no existen artefactos .joblib locales."""
+
+    def __init__(self, catalog: pd.DataFrame):
+        self.mu = float(catalog["train_mean_rating"].mean()) if len(catalog) else 3.57
+        self.means = dict(zip(catalog["movieId"].to_numpy(), catalog["train_mean_rating"].to_numpy()))
+
+    def predict(self, df: pd.DataFrame) -> np.ndarray:
+        vals = [self.means.get(int(m), self.mu) for m in df["movieId"].to_numpy()]
+        return np.clip(np.asarray(vals, dtype=np.float32), 0.5, 5.0)
+
+
 class RecommendationService:
     """Motor de inferencia desacoplado para producción y demo."""
 
@@ -60,9 +86,13 @@ class RecommendationService:
                 self.model_name = name
                 break
 
-        # 2. Cargar catálogo, embeddings e índice FAISS
+        # 2. Cargar catálogo, embeddings e índice FAISS (o auto-bootstrap desde reports/results/ en despliegue cloud)
         cat_path = self.models_dir / "movie_catalog.parquet"
         emb_path = self.models_dir / "movie_embeddings.npy"
+        used_cloud_bootstrap = False
+        if not (cat_path.exists() and emb_path.exists()):
+            used_cloud_bootstrap = self._bootstrap_catalog_from_reports(cat_path, emb_path)
+
         if cat_path.exists() and emb_path.exists():
             self.catalog = pd.read_parquet(cat_path)
             embeddings = np.load(emb_path)
@@ -71,7 +101,7 @@ class RecommendationService:
                 catalog=self.catalog,
                 embeddings=embeddings,
                 model_name=ec.get("model_name", "sentence-transformers/all-MiniLM-L6-v2"),
-                use_sentence_transformer=ec.get("use_sentence_transformer", True),
+                use_sentence_transformer=(False if used_cloud_bootstrap else ec.get("use_sentence_transformer", True)),
                 faiss_index_path=self.models_dir / "faiss_movies.index",
             )
 
@@ -79,6 +109,50 @@ class RecommendationService:
         tr_path = self.proc_dir / "train.parquet"
         if tr_path.exists():
             self.train_history = pd.read_parquet(tr_path)[["userId", "movieId", "rating"]]
+
+        # 4. Fallback ligero si no hay modelos .joblib locales (p. ej. demo rápida en laptop sin GPU)
+        if self.model is None and self.catalog is not None:
+            self.model = _CatalogFallbackModel(self.catalog)
+            self.model_name = "catalog_fallback (demo cloud/local)"
+
+    def _bootstrap_catalog_from_reports(self, cat_path: Path, emb_path: Path) -> bool:
+        """Construye catálogo y embeddings ligeros desde `reports/results/` si `models/` está vacío (cloud)."""
+        res_dir = path(self.cfg, "results")
+        ca_path = res_dir / "cluster_assignments.csv"
+        cp_path = res_dir / "cluster_profiles.csv"
+        if not (ca_path.exists() and cp_path.exists()):
+            return False
+
+        from sklearn.decomposition import TruncatedSVD
+        from sklearn.feature_extraction.text import TfidfVectorizer
+
+        ca = pd.read_csv(ca_path)
+        cp = pd.read_csv(cp_path)
+        df = ca.merge(cp, on="cluster", how="left")
+        df["year"] = df["title"].str.extract(r"\((\d{4})\)\s*$")[0].astype(float)
+        df["genres"] = df["top_genres"].fillna("Drama").str.replace(", ", "|", regex=False)
+        df["top_tags"] = df["top_tags"].fillna("")
+        df["train_mean_rating"] = df["mean_rating"].fillna(3.57).round(4)
+        df["train_count"] = df["median_n_ratings"].fillna(50).astype(int)
+        df["description"] = (
+            df["title"].astype(str)
+            + ". Genres: "
+            + df["genres"].str.replace("|", ", ", regex=False)
+            + ". Themes: "
+            + df["top_tags"].astype(str)
+        )
+        catalog = df[
+            ["movieId", "title", "genres", "year", "top_tags", "description", "train_mean_rating", "train_count", "cluster"]
+        ].reset_index(drop=True)
+        catalog.to_parquet(cat_path, index=False)
+
+        vec = TfidfVectorizer(max_features=4096, ngram_range=(1, 2), stop_words="english")
+        X = vec.fit_transform(catalog["description"])
+        Z = TruncatedSVD(n_components=64, random_state=int(self.cfg.get("seed", 42))).fit_transform(X).astype(np.float32)
+        norms = np.linalg.norm(Z, axis=1, keepdims=True)
+        Z = (Z / np.maximum(norms, 1e-9)).astype(np.float32)
+        np.save(emb_path, Z)
+        return True
 
     def _user_seen_and_liked(self, user_id: int) -> tuple[set[int], list[tuple[str, float]]]:
         if self.train_history is None or self.catalog is None:
@@ -119,7 +193,7 @@ class RecommendationService:
         hits = self.retriever.search(query, top_k=top_k)
         out = []
         for _, r in hits.iterrows():
-            d = r.to_dict()
+            d = _clean_json_dict(r.to_dict())
             d["explanation"] = self.retriever.build_grounded_explanation(d, query=query)
             out.append(d)
         self.request_count += 1
@@ -182,7 +256,7 @@ class RecommendationService:
         cand = cand.sort_values("final_score", ascending=False).head(top_k)
         results = []
         for _, r in cand.iterrows():
-            d = r.to_dict()
+            d = _clean_json_dict(r.to_dict())
             if self.retriever is not None:
                 d["explanation"] = self.retriever.build_grounded_explanation(
                     d,
