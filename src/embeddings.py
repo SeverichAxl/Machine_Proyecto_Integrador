@@ -10,9 +10,6 @@ import json
 import time
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.decomposition import PCA, TruncatedSVD
@@ -223,6 +220,10 @@ def build_movie_embeddings(cfg: dict) -> dict:
 
     # Proyección 2D de embeddings
     if len(embeddings) >= 3:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
         z2 = PCA(n_components=2, random_state=cfg["seed"]).fit_transform(embeddings)
         _, ax = plt.subplots(figsize=(7.5, 5.2))
         colors = catalog["cluster"].to_numpy()
